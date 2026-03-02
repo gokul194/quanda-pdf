@@ -1,0 +1,69 @@
+<UserControl x:Class="QuandaPDF.Views.ThumbnailPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="200">
+    <Grid Background="{DynamicResource SidebarBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="12,10"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,0,0,1">
+            <TextBlock Text="Page Thumbnails"
+                       FontSize="13" FontWeight="SemiBold"
+                       Foreground="{DynamicResource PrimaryTextBrush}" />
+        </Border>
+
+        <!-- Thumbnail List -->
+        <ListBox Grid.Row="1"
+                 x:Name="ThumbnailList"
+                 ItemsSource="{Binding Thumbnails}"
+                 SelectedIndex="{Binding CurrentPageIndex, Mode=TwoWay}"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 SelectionChanged="OnThumbnailSelectionChanged"
+                 ItemContainerStyle="{DynamicResource ThumbnailItemStyle}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel HorizontalAlignment="Center" Margin="4">
+                        <!-- Thumbnail Image -->
+                        <Border Background="White" CornerRadius="4"
+                                Padding="2"
+                                HorizontalAlignment="Center">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="6" Opacity="0.15" ShadowDepth="1" />
+                            </Border.Effect>
+                            <Image Source="{Binding Image}"
+                                   MaxWidth="140" MaxHeight="180"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+
+                        <!-- Page Number -->
+                        <TextBlock Text="{Binding PageNumber, StringFormat='Page {0}'}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,6,0,0" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Empty State -->
+        <TextBlock Grid.Row="1"
+                   Text="No document open"
+                   FontSize="13"
+                   Foreground="{DynamicResource SecondaryTextBrush}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Visibility="{Binding IsDocumentOpen, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+    </Grid>
+</UserControl>

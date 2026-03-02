@@ -1,0 +1,432 @@
+<Window x:Class="QuandaPDF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="clr-namespace:QuandaPDF.Views"
+        mc:Ignorable="d"
+        Title="{Binding WindowTitle}"
+        Width="1200" Height="800"
+        MinWidth="800" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        AllowDrop="True"
+        Drop="OnMainWindowDrop"
+        Loaded="OnWindowLoaded"
+        Closing="OnWindowClosing">
+
+    <Window.InputBindings>
+        <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding OpenFileCommand}" />
+        <KeyBinding Key="W" Modifiers="Ctrl" Command="{Binding CloseFileCommand}" />
+        <KeyBinding Key="F" Modifiers="Ctrl" Command="{Binding ToggleSearchCommand}" />
+        <KeyBinding Key="OemPlus" Modifiers="Ctrl" Command="{Binding ZoomInCommand}" />
+        <KeyBinding Key="OemMinus" Modifiers="Ctrl" Command="{Binding ZoomOutCommand}" />
+        <KeyBinding Key="D0" Modifiers="Ctrl" Command="{Binding ZoomActualSizeCommand}" />
+        <KeyBinding Key="B" Modifiers="Ctrl" Command="{Binding BookmarkVM.ToggleBookmarkCommand}" />
+        <KeyBinding Key="Left" Command="{Binding PreviousPageCommand}" />
+        <KeyBinding Key="Right" Command="{Binding NextPageCommand}" />
+        <KeyBinding Key="Home" Command="{Binding FirstPageCommand}" />
+        <KeyBinding Key="End" Command="{Binding LastPageCommand}" />
+        <KeyBinding Key="PageUp" Command="{Binding PreviousPageCommand}" />
+        <KeyBinding Key="PageDown" Command="{Binding NextPageCommand}" />
+    </Window.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ==================== MENU BAR ==================== -->
+        <Menu Grid.Row="0" Background="{DynamicResource MenuBackgroundBrush}"
+              Foreground="{DynamicResource PrimaryTextBrush}"
+              Padding="4,2">
+
+            <!-- File Menu -->
+            <MenuItem Header="_File">
+                <MenuItem Header="_Open..." Command="{Binding OpenFileCommand}"
+                          InputGestureText="Ctrl+O">
+                    <MenuItem.Icon>
+                        <TextBlock Text="&#xE8E5;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Close" Command="{Binding CloseFileCommand}"
+                          InputGestureText="Ctrl+W" />
+                <Separator />
+                <MenuItem Header="Export as _PDF..." Command="{Binding ExportAsPdfCommand}" />
+                <MenuItem Header="Export as _Image..." Command="{Binding ExportAsImageCommand}" />
+                <MenuItem Header="Export as _Text..." Command="{Binding ExportAsTextCommand}" />
+                <Separator />
+                <MenuItem Header="E_xit" Command="{Binding ExitCommand}"
+                          InputGestureText="Alt+F4" />
+            </MenuItem>
+
+            <!-- Edit Menu -->
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Find..." Command="{Binding ToggleSearchCommand}"
+                          InputGestureText="Ctrl+F">
+                    <MenuItem.Icon>
+                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="_Add Bookmark" Command="{Binding BookmarkVM.ToggleBookmarkCommand}"
+                          InputGestureText="Ctrl+B">
+                    <MenuItem.Icon>
+                        <TextBlock Text="&#xE8A4;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+
+            <!-- View Menu -->
+            <MenuItem Header="_View">
+                <MenuItem Header="Zoom _In" Command="{Binding ZoomInCommand}"
+                          InputGestureText="Ctrl++">
+                    <MenuItem.Icon>
+                        <TextBlock Text="&#xE8A3;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Zoom _Out" Command="{Binding ZoomOutCommand}"
+                          InputGestureText="Ctrl+-" />
+                <MenuItem Header="_Actual Size" Command="{Binding ZoomActualSizeCommand}"
+                          InputGestureText="Ctrl+0" />
+                <MenuItem Header="Fit _Width" Command="{Binding ZoomFitWidthCommand}" />
+                <MenuItem Header="Fit _Page" Command="{Binding ZoomFitPageCommand}" />
+                <Separator />
+                <MenuItem Header="_Sidebar" Command="{Binding ToggleSidebarCommand}" />
+                <MenuItem Header="A_nnotation Toolbar" Command="{Binding ToggleAnnotationsCommand}" />
+                <Separator />
+                <MenuItem Header="_Dark Theme" Command="{Binding ToggleThemeCommand}" />
+            </MenuItem>
+
+            <!-- Tools Menu -->
+            <MenuItem Header="_Tools">
+                <MenuItem Header="_OCR - Text Recognition" Command="{Binding RunOcrCommand}">
+                    <MenuItem.Icon>
+                        <TextBlock Text="&#xE8AB;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Signature..." Command="{Binding OpenSignatureDialogCommand}">
+                    <MenuItem.Icon>
+                        <TextBlock Text="&#xED1E;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Page Management..." Command="{Binding OpenPageManagementCommand}" />
+                <Separator />
+                <MenuItem Header="_Annotations" Command="{Binding ToggleAnnotationsCommand}">
+                    <MenuItem.Icon>
+                        <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+
+            <!-- Help Menu -->
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About Quanda PDF" Click="OnAbout" />
+            </MenuItem>
+        </Menu>
+
+        <!-- ==================== TOOLBAR ==================== -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource ToolbarBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="8,4">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Open -->
+                <Button Command="{Binding OpenFileCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Open File (Ctrl+O)">
+                    <TextBlock Text="&#xE8E5;" FontFamily="Segoe MDL2 Assets" FontSize="16" />
+                </Button>
+
+                <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}"
+                           Margin="6,6" />
+
+                <!-- Navigation -->
+                <Button Command="{Binding FirstPageCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="First Page">
+                    <TextBlock Text="&#xE892;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <Button Command="{Binding PreviousPageCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Previous Page">
+                    <TextBlock Text="&#xE76B;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <TextBox Text="{Binding PageInputText, UpdateSourceTrigger=PropertyChanged}"
+                         Width="50" TextAlignment="Center"
+                         VerticalContentAlignment="Center"
+                         FontSize="13"
+                         Foreground="{DynamicResource PrimaryTextBrush}"
+                         Background="{DynamicResource SidebarBackgroundBrush}"
+                         BorderBrush="{DynamicResource BorderBrush}"
+                         BorderThickness="1"
+                         Margin="4,0"
+                         KeyDown="OnToolbarPageKeyDown" />
+
+                <TextBlock VerticalAlignment="Center"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           FontSize="13" Margin="4,0">
+                    <Run Text="/ " />
+                    <Run Text="{Binding PageCount, Mode=OneWay}" />
+                </TextBlock>
+
+                <Button Command="{Binding NextPageCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Next Page">
+                    <TextBlock Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <Button Command="{Binding LastPageCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Last Page">
+                    <TextBlock Text="&#xE893;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}"
+                           Margin="6,6" />
+
+                <!-- Zoom -->
+                <Button Command="{Binding ZoomOutCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Zoom Out (Ctrl+-)">
+                    <TextBlock Text="&#xE71F;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <TextBlock VerticalAlignment="Center"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           FontSize="13" MinWidth="45" TextAlignment="Center">
+                    <Run Text="{Binding ZoomPercentage, Mode=OneWay}" />
+                    <Run Text="%" />
+                </TextBlock>
+
+                <Button Command="{Binding ZoomInCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Zoom In (Ctrl++)">
+                    <TextBlock Text="&#xE8A3;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <Button Command="{Binding ZoomFitWidthCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Fit Width" Margin="4,0">
+                    <TextBlock Text="&#xE9A6;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}"
+                           Margin="6,6" />
+
+                <!-- Tools -->
+                <Button Command="{Binding ToggleSearchCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Search (Ctrl+F)">
+                    <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <Button Command="{Binding ToggleAnnotationsCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Annotations">
+                    <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <Button Command="{Binding BookmarkVM.ToggleBookmarkCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Toggle Bookmark (Ctrl+B)">
+                    <TextBlock Text="&#xE8A4;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <Button Command="{Binding OpenSignatureDialogCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Signatures">
+                    <TextBlock Text="&#xED1E;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}"
+                           Margin="6,6" />
+
+                <!-- Rotation -->
+                <Button Command="{Binding RotatePageLeftCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Rotate Left">
+                    <TextBlock Text="&#xE7A7;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <Button Command="{Binding RotatePageRightCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Rotate Right">
+                    <TextBlock Text="&#xE7A8;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}"
+                           Margin="6,6" />
+
+                <!-- Theme Toggle -->
+                <Button Command="{Binding ToggleThemeCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Toggle Dark/Light Theme">
+                    <TextBlock Text="&#xE793;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+
+                <!-- Sidebar Toggle -->
+                <Button Command="{Binding ToggleSidebarCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Toggle Sidebar">
+                    <TextBlock Text="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- ==================== ANNOTATION TOOLBAR ==================== -->
+        <views:AnnotationToolbar Grid.Row="2"
+                                  DataContext="{Binding}"
+                                  Visibility="{Binding IsAnnotationToolbarVisible,
+                                              Converter={StaticResource BoolToVisibilityConverter}}" />
+
+        <!-- ==================== MAIN CONTENT ==================== -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <!-- Left Sidebar -->
+                <ColumnDefinition Width="Auto" />
+                <!-- Splitter -->
+                <ColumnDefinition Width="Auto" />
+                <!-- PDF Viewer -->
+                <ColumnDefinition Width="*" />
+                <!-- Search Panel -->
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Sidebar: Thumbnails + Bookmarks Tabs -->
+            <Border Grid.Column="0"
+                    Width="220"
+                    Visibility="{Binding IsSidebarVisible,
+                                Converter={StaticResource BoolToVisibilityConverter}}">
+                <TabControl x:Name="SidebarTabs"
+                            SelectedIndex="{Binding SelectedSidebarTab}"
+                            Background="{DynamicResource SidebarBackgroundBrush}"
+                            BorderThickness="0">
+                    <TabControl.Resources>
+                        <Style TargetType="TabItem">
+                            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+                            <Setter Property="Padding" Value="12,8" />
+                            <Setter Property="FontSize" Value="12" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="TabItem">
+                                        <Border x:Name="tabBorder"
+                                                Padding="{TemplateBinding Padding}"
+                                                Background="Transparent"
+                                                BorderBrush="Transparent"
+                                                BorderThickness="0,0,0,2">
+                                            <ContentPresenter ContentSource="Header"
+                                                              HorizontalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="tabBorder" Property="BorderBrush"
+                                                        Value="{DynamicResource PrimaryBrush}" />
+                                                <Setter Property="Foreground"
+                                                        Value="{DynamicResource PrimaryBrush}" />
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="tabBorder" Property="Background"
+                                                        Value="{DynamicResource HoverBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </TabControl.Resources>
+
+                    <TabItem Header="Thumbnails">
+                        <views:ThumbnailPanel DataContext="{Binding}" />
+                    </TabItem>
+                    <TabItem Header="Bookmarks">
+                        <views:BookmarkPanel DataContext="{Binding}" />
+                    </TabItem>
+                </TabControl>
+            </Border>
+
+            <!-- Splitter -->
+            <GridSplitter Grid.Column="1" Width="4"
+                          Background="{DynamicResource BorderBrush}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Stretch"
+                          Visibility="{Binding IsSidebarVisible,
+                                      Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <!-- PDF Viewer / Welcome Screen -->
+            <Grid Grid.Column="2">
+                <!-- Welcome View (shown when no document is open) -->
+                <views:WelcomeView DataContext="{Binding}"
+                                    Visibility="{Binding IsDocumentOpen,
+                                                Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+
+                <!-- PDF Viewer (shown when document is open) -->
+                <views:PDFViewerControl DataContext="{Binding}"
+                                         Visibility="{Binding IsDocumentOpen,
+                                                     Converter={StaticResource BoolToVisibilityConverter}}" />
+            </Grid>
+
+            <!-- Search Panel -->
+            <views:SearchPanel Grid.Column="3"
+                               x:Name="SearchPanelControl"
+                               DataContext="{Binding}"
+                               Width="320"
+                               Visibility="{Binding IsSearchPanelVisible,
+                                           Converter={StaticResource BoolToVisibilityConverter}}" />
+        </Grid>
+
+        <!-- ==================== STATUS BAR ==================== -->
+        <Border Grid.Row="4"
+                Background="{DynamicResource StatusBarBackgroundBrush}"
+                Padding="12,6"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Status Text -->
+                <TextBlock Grid.Column="0"
+                           Text="{Binding StatusText}"
+                           FontSize="12"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           VerticalAlignment="Center" />
+
+                <!-- Zoom Info -->
+                <TextBlock Grid.Column="1"
+                           VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           Margin="16,0">
+                    <Run Text="Zoom: " />
+                    <Run Text="{Binding ZoomPercentage, Mode=OneWay}" />
+                    <Run Text="%" />
+                </TextBlock>
+
+                <!-- Page Info -->
+                <TextBlock Grid.Column="2"
+                           VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           Visibility="{Binding IsDocumentOpen,
+                                       Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Run Text="Page " />
+                    <Run Text="{Binding CurrentPageIndex, Mode=OneWay,
+                               Converter={StaticResource PageIndexConverter}}" />
+                    <Run Text=" of " />
+                    <Run Text="{Binding PageCount, Mode=OneWay}" />
+                </TextBlock>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,186 @@
+<UserControl x:Class="QuandaPDF.Views.AnnotationToolbar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="50" d:DesignWidth="800">
+    <Border Background="{DynamicResource ToolbarBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="8,4">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Disabled">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+
+                <!-- Toggle Annotating -->
+                <ToggleButton x:Name="AnnotateToggle"
+                              IsChecked="{Binding AnnotationVM.IsAnnotating}"
+                              ToolTip="Enable/Disable Annotations"
+                              Margin="0,0,8,0">
+                    <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="border" Background="Transparent"
+                                    CornerRadius="4" Padding="8,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets"
+                                               FontSize="14" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    <TextBlock Text=" Annotate" FontSize="12"
+                                               VerticalAlignment="Center" Margin="4,0,0,0"
+                                               Foreground="{DynamicResource PrimaryTextBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="border" Property="Background"
+                                            Value="{DynamicResource PrimaryLightBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="border" Property="Background"
+                                            Value="{DynamicResource HoverBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                </ToggleButton>
+
+                <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}"
+                           Margin="4,4" />
+
+                <!-- Tool Buttons -->
+                <Button Content="&#xEDAD;" FontFamily="Segoe MDL2 Assets"
+                        Command="{Binding AnnotationVM.SelectHighlightCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Highlight" FontSize="16" />
+
+                <Button Content="&#xEDC4;" FontFamily="Segoe MDL2 Assets"
+                        Command="{Binding AnnotationVM.SelectFreehandCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Freehand Draw" FontSize="16" />
+
+                <Button Content="&#xE70B;" FontFamily="Segoe MDL2 Assets"
+                        Command="{Binding AnnotationVM.SelectTextNoteCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Text Note" FontSize="16" />
+
+                <Button Content="&#xF156;" FontFamily="Segoe MDL2 Assets"
+                        Command="{Binding AnnotationVM.SelectRectangleCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Rectangle" FontSize="16" />
+
+                <Button Content="&#xEA3A;" FontFamily="Segoe MDL2 Assets"
+                        Command="{Binding AnnotationVM.SelectEllipseCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Ellipse" FontSize="16" />
+
+                <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}"
+                           Margin="4,4" />
+
+                <!-- Color Buttons -->
+                <TextBlock Text="Color:" FontSize="12"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           VerticalAlignment="Center" Margin="4,0,8,0" />
+
+                <Button Command="{Binding AnnotationVM.SetYellowCommand}"
+                        ToolTip="Yellow" Margin="2" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Width="24" Height="24" CornerRadius="12"
+                                    Background="#FFFF00"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="2" />
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <Button Command="{Binding AnnotationVM.SetRedCommand}"
+                        ToolTip="Red" Margin="2" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Width="24" Height="24" CornerRadius="12"
+                                    Background="#FF0000"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="2" />
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <Button Command="{Binding AnnotationVM.SetGreenCommand}"
+                        ToolTip="Green" Margin="2" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Width="24" Height="24" CornerRadius="12"
+                                    Background="#00C800"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="2" />
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <Button Command="{Binding AnnotationVM.SetBlueCommand}"
+                        ToolTip="Blue" Margin="2" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Width="24" Height="24" CornerRadius="12"
+                                    Background="#1E90FF"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="2" />
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <Button Command="{Binding AnnotationVM.SetPurpleCommand}"
+                        ToolTip="Purple" Margin="2" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Width="24" Height="24" CornerRadius="12"
+                                    Background="#9370DB"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="2" />
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}"
+                           Margin="4,4" />
+
+                <!-- Stroke Thickness -->
+                <TextBlock Text="Size:" FontSize="12"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           VerticalAlignment="Center" Margin="4,0,8,0" />
+
+                <Slider x:Name="StrokeThicknessSlider"
+                        Value="{Binding AnnotationVM.CurrentStrokeThickness}"
+                        Minimum="1" Maximum="10" Width="80"
+                        VerticalAlignment="Center"
+                        ToolTip="Stroke Thickness" />
+
+                <!-- Opacity -->
+                <TextBlock Text="Opacity:" FontSize="12"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           VerticalAlignment="Center" Margin="12,0,8,0" />
+
+                <Slider x:Name="OpacitySlider"
+                        Value="{Binding AnnotationVM.CurrentOpacity}"
+                        Minimum="0.1" Maximum="1.0" Width="80"
+                        VerticalAlignment="Center"
+                        ToolTip="Opacity" />
+
+                <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}"
+                           Margin="4,4" />
+
+                <!-- Undo / Clear -->
+                <Button Content="&#xE7A7;" FontFamily="Segoe MDL2 Assets"
+                        Command="{Binding AnnotationVM.UndoAnnotationCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Undo Last" FontSize="14" />
+
+                <Button Content="&#xE74D;" FontFamily="Segoe MDL2 Assets"
+                        Command="{Binding AnnotationVM.ClearAnnotationsCommand}"
+                        Style="{DynamicResource ToolbarButtonStyle}"
+                        ToolTip="Clear All" FontSize="14" />
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

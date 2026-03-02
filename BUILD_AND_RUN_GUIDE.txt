@@ -1,0 +1,342 @@
+================================================================================
+                    QUANDA PDF - BUILD & RUN GUIDE
+              Cross-Platform PDF Reader & Annotator
+================================================================================
+
+This guide covers how to build and run Quanda PDF on all four platforms:
+macOS, iOS, Android, and Windows.
+
+Project location: /Quanda PDF/
+    macOS/      - Swift/SwiftUI (macOS 14+)
+    iOS/        - Swift/SwiftUI (iOS 17+)
+    Android/    - Kotlin/Jetpack Compose (API 26+)
+    Windows/    - C#/WPF/.NET 8
+
+================================================================================
+1. macOS
+================================================================================
+
+STATUS: Pre-built .app bundle included at macOS/Quanda PDF.app
+
+REQUIREMENTS:
+  - macOS 14 (Sonoma) or later
+  - Xcode 15+ and Command Line Tools (only if rebuilding from source)
+
+RUN THE APP (already built):
+  1. Open Finder and navigate to: Quanda PDF/macOS/
+  2. Double-click "Quanda PDF.app" to launch
+  -- OR from Terminal:
+     open "Quanda PDF/macOS/Quanda PDF.app"
+
+REBUILD FROM SOURCE:
+  1. Install Xcode from the Mac App Store
+  2. Install Command Line Tools:
+     xcode-select --install
+  3. Navigate to the macOS project:
+     cd "Quanda PDF/macOS"
+  4. Build the release binary:
+     swift build -c release
+  5. The binary is at: .build/release/PDFReader
+  6. To recreate the .app bundle:
+     mkdir -p "Quanda PDF.app/Contents/MacOS"
+     cp .build/release/PDFReader "Quanda PDF.app/Contents/MacOS/QuandaPDF"
+     (Info.plist is already in Quanda PDF.app/Contents/)
+
+SUBMIT TO MAC APP STORE:
+  1. Open the project in Xcode (File > Open > select Package.swift)
+  2. Set your Team and Bundle Identifier in Signing & Capabilities
+  3. Product > Archive
+  4. Window > Organizer > Distribute App > App Store Connect
+
+
+================================================================================
+2. iOS (iPhone & iPad)
+================================================================================
+
+STATUS: Source code ready, needs Xcode to build
+
+REQUIREMENTS:
+  - macOS with Xcode 15+
+  - Apple Developer Account (for device testing and App Store)
+  - Physical iPhone/iPad or Simulator
+
+BUILD & RUN ON SIMULATOR:
+  1. Open Terminal and navigate to the iOS project:
+     cd "Quanda PDF/iOS"
+  2. Open in Xcode:
+     open Package.swift
+     -- OR: Create a new Xcode project and add the Sources folder
+  3. In Xcode:
+     a. Select a simulator (e.g., iPhone 15 Pro) from the device dropdown
+     b. Click the Run button (or press Cmd+R)
+  4. The app will launch in the iOS Simulator
+
+BUILD & RUN ON PHYSICAL DEVICE:
+  1. Open the project in Xcode (same as above)
+  2. Connect your iPhone/iPad via USB
+  3. In Xcode:
+     a. Select your device from the device dropdown
+     b. Go to Signing & Capabilities
+     c. Select your Team (Apple Developer Account)
+     d. Set Bundle Identifier to: com.quandapdf.ios
+     e. Click Run (Cmd+R)
+  4. Trust the developer certificate on your device:
+     Settings > General > VPN & Device Management > [Your Certificate] > Trust
+
+SUBMIT TO APP STORE:
+  1. In Xcode, set version and build number
+  2. Product > Archive (select "Any iOS Device" first)
+  3. Window > Organizer > Distribute App > App Store Connect
+  4. Log in to App Store Connect (appstoreconnect.apple.com)
+  5. Create your app listing with screenshots, description, etc.
+  6. Submit for review
+
+NOTES:
+  - The app supports both iPhone and iPad layouts
+  - iPad uses NavigationSplitView with sidebar
+  - iPhone uses NavigationStack with sheets
+  - Minimum deployment target: iOS 17.0
+
+
+================================================================================
+3. Android
+================================================================================
+
+STATUS: APK built! Ready at Android/QuandaPDF-debug.apk (54MB)
+
+REQUIREMENTS:
+  - Android Studio Hedgehog (2023.1.1) or later
+  - Java 17 (bundled with Android Studio)
+  - Android SDK 34
+  - An Android device (API 26+, Android 8.0+) or emulator
+
+SETUP ANDROID STUDIO:
+  1. Download Android Studio from: https://developer.android.com/studio
+  2. Install and launch Android Studio
+  3. During setup, install:
+     - Android SDK 34
+     - Android Build Tools
+     - Android Emulator (if no physical device)
+
+BUILD & RUN:
+  1. Open Android Studio
+  2. File > Open > navigate to: Quanda PDF/Android/
+  3. Wait for Gradle sync to complete (this downloads all dependencies)
+     - If prompted, accept any SDK license agreements
+  4. Select a device:
+     a. Physical: Connect via USB, enable USB Debugging in Developer Options
+     b. Emulator: Tools > Device Manager > Create Device (e.g., Pixel 7, API 34)
+  5. Click the green Run button (or Shift+F10)
+
+BUILD RELEASE APK (for sideloading):
+  1. In Android Studio: Build > Generate Signed Bundle/APK
+  2. Select "APK"
+  3. Create or select a keystore:
+     - Key store path: choose a location
+     - Password: set a secure password
+     - Key alias: quandapdf
+     - Key password: set a secure password
+  4. Select "release" build variant
+  5. Click "Create"
+  6. APK will be at: app/release/app-release.apk
+
+BUILD FROM COMMAND LINE (alternative):
+  cd "Quanda PDF/Android"
+
+  # Debug APK (no signing needed):
+  ./gradlew assembleDebug
+  # Output: app/build/outputs/apk/debug/app-debug.apk
+
+  # Release APK (needs signing):
+  ./gradlew assembleRelease
+  # Output: app/build/outputs/apk/release/app-release-unsigned.apk
+
+  # Install directly to connected device:
+  ./gradlew installDebug
+
+INSTALL APK ON DEVICE (sideload):
+  1. Transfer the .apk file to your Android device
+  2. On the device, open the APK file
+  3. Allow "Install from unknown sources" if prompted
+  4. Tap "Install"
+
+SUBMIT TO GOOGLE PLAY STORE:
+  1. Build an Android App Bundle (AAB) instead of APK:
+     - Build > Generate Signed Bundle/APK > Android App Bundle
+     -- OR from command line: ./gradlew bundleRelease
+  2. Go to: https://play.google.com/console
+  3. Create a new app
+  4. Fill in app details, screenshots, description
+  5. Upload the .aab file under Release > Production
+  6. Set pricing (Free), content rating, and target audience
+  7. Submit for review
+
+NOTES:
+  - Minimum SDK: API 26 (Android 8.0 Oreo)
+  - Target SDK: API 34 (Android 14)
+  - Uses ML Kit for OCR (auto-downloads model on first use)
+  - PDF rendering uses Android's built-in PdfRenderer (no external library)
+  - App package name: com.quandapdf.app
+
+
+================================================================================
+4. Windows
+================================================================================
+
+STATUS: Source code ready, needs Windows + .NET 8 SDK to build
+
+REQUIREMENTS:
+  - Windows 10 (version 1809+) or Windows 11
+  - .NET 8 SDK: https://dotnet.microsoft.com/download/dotnet/8.0
+  - Visual Studio 2022 (optional, for IDE experience)
+
+BUILD & RUN FROM COMMAND LINE:
+  1. Install .NET 8 SDK from the link above
+  2. Open Command Prompt or PowerShell
+  3. Navigate to the project:
+     cd "Quanda PDF\Windows"
+  4. Restore dependencies:
+     dotnet restore
+  5. Build:
+     dotnet build -c Release
+  6. Run:
+     dotnet run --project QuandaPDF
+
+BUILD STANDALONE .EXE (single file, no .NET required on target):
+  cd "Quanda PDF\Windows"
+  dotnet publish QuandaPDF -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o .\publish
+
+  The output is: publish\QuandaPDF.exe
+  This is a standalone executable that runs without .NET installed.
+  Copy this .exe to any Windows 10/11 machine and double-click to run.
+
+BUILD WITH VISUAL STUDIO (alternative):
+  1. Install Visual Studio 2022 with ".NET desktop development" workload
+  2. Open: Quanda PDF\Windows\QuandaPDF.sln
+  3. In Solution Explorer, right-click QuandaPDF > Set as Startup Project
+  4. Select "Release" configuration
+  5. Build > Build Solution (Ctrl+Shift+B)
+  6. Debug > Start Without Debugging (Ctrl+F5)
+
+CREATE MSIX PACKAGE (for Microsoft Store):
+  1. In Visual Studio, right-click the project > Publish
+  2. Select "MSIX Package"
+  3. Configure package identity and signing certificate
+  4. Build the MSIX package
+  -- OR use command line:
+  dotnet publish QuandaPDF -c Release -r win-x64 -p:PublishSingleFile=true -p:EnableMsixTooling=true
+
+SUBMIT TO MICROSOFT STORE:
+  1. Go to: https://partner.microsoft.com/dashboard
+  2. Create a new app submission
+  3. Upload the MSIX package
+  4. Fill in app listing, screenshots, description
+  5. Submit for certification
+
+NOTES:
+  - Uses PdfiumViewer NuGet package for PDF rendering
+  - WPF framework (Windows-only, not cross-platform)
+  - OCR uses Windows.Media.Ocr (built into Windows 10+)
+  - Data stored in: %AppData%\QuandaPDF\
+  - Supports light and dark themes
+  - The .exe cannot be built on macOS or Linux (WPF is Windows-only)
+
+
+================================================================================
+5. QUICK REFERENCE - COMMANDS SUMMARY
+================================================================================
+
+MACOS (already built):
+  open "Quanda PDF/macOS/Quanda PDF.app"
+
+MACOS (rebuild):
+  cd "Quanda PDF/macOS" && swift build -c release
+
+IOS:
+  cd "Quanda PDF/iOS" && open Package.swift
+  (Then press Cmd+R in Xcode)
+
+ANDROID (Android Studio):
+  Open "Quanda PDF/Android/" in Android Studio > Run
+
+ANDROID (command line):
+  cd "Quanda PDF/Android" && ./gradlew assembleDebug
+
+WINDOWS (command line):
+  cd "Quanda PDF\Windows" && dotnet run --project QuandaPDF
+
+WINDOWS (standalone exe):
+  cd "Quanda PDF\Windows" && dotnet publish QuandaPDF -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o .\publish
+
+
+================================================================================
+6. TROUBLESHOOTING
+================================================================================
+
+MACOS - "App is damaged and can't be opened":
+  Run in Terminal: xattr -cr "Quanda PDF/macOS/Quanda PDF.app"
+  This removes the quarantine flag from downloaded apps.
+
+MACOS - Build fails with "no developer tools":
+  Run: xcode-select --install
+
+IOS - "No signing certificate":
+  In Xcode > Preferences > Accounts, add your Apple ID.
+  Then in project settings, select your team under Signing.
+
+ANDROID - Gradle sync fails:
+  - Ensure Android SDK 34 is installed (Android Studio > Settings > SDK Manager)
+  - File > Invalidate Caches and Restart
+
+ANDROID - "INSTALL_FAILED_USER_RESTRICTED":
+  On your device: Settings > Developer Options > USB Debugging > enable
+  Also try: Settings > Developer Options > Install via USB > enable
+
+WINDOWS - "PdfiumViewer DLL not found":
+  Run: dotnet restore
+  The native pdfium.dll should be in the output directory.
+  If not, manually copy from the NuGet cache:
+  %USERPROFILE%\.nuget\packages\pdfiumviewer.native.x86_64.v8-xfa\
+
+WINDOWS - "dotnet not recognized":
+  Ensure .NET 8 SDK is installed and added to PATH.
+  Restart your terminal after installation.
+
+
+================================================================================
+7. APP STORE CHECKLIST
+================================================================================
+
+APPLE APP STORE (iOS + macOS):
+  [ ] Apple Developer Program membership ($99/year)
+  [ ] App icons (1024x1024 for store, various sizes for devices)
+  [ ] Screenshots for each device size (iPhone 6.7", 6.5", iPad, Mac)
+  [ ] App description, keywords, category (Productivity > Utilities)
+  [ ] Privacy policy URL
+  [ ] Age rating questionnaire
+  [ ] Bundle ID: com.quandapdf.ios / com.quandapdf.app
+  [ ] Code signing with distribution certificate
+  [ ] TestFlight beta testing (recommended before release)
+
+GOOGLE PLAY STORE (Android):
+  [ ] Google Play Developer account ($25 one-time fee)
+  [ ] App icons (512x512 high-res)
+  [ ] Feature graphic (1024x500)
+  [ ] Screenshots (phone + tablet, min 2 per device type)
+  [ ] App description (short + full), category (Productivity)
+  [ ] Privacy policy URL
+  [ ] Content rating questionnaire
+  [ ] Signed AAB (Android App Bundle) with upload key
+  [ ] Target API level 34+
+
+MICROSOFT STORE (Windows):
+  [ ] Microsoft Partner Center account
+  [ ] App icons and screenshots
+  [ ] MSIX package signed with trusted certificate
+  [ ] App description and category
+  [ ] Age rating
+  [ ] Privacy policy URL
+
+================================================================================
+                         End of Build & Run Guide
+================================================================================

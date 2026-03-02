@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+*.swp
+.build/
+
+# Android
+Android/app/build/
+Android/.gradle/
+Android/build/
+Android/local.properties
+*.apk
+
+# Windows
+Windows/QuandaPDF/bin/
+Windows/QuandaPDF/obj/
+Windows/.vs/
+
+# iOS
+iOS/.build/
+
+# Generated files (can regenerate with generate_logo.rb)
+# Keep logos in repo for convenience
+
+# Binaries
+macOS/Quanda PDF.app/Contents/MacOS/QuandaPDF
+*.zip
+
+# Temp
+*.tmp

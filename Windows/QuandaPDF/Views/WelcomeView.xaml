@@ -1,0 +1,105 @@
+<UserControl x:Class="QuandaPDF.Views.WelcomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="800">
+    <Grid Background="{DynamicResource WindowBackgroundBrush}">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                    MaxWidth="500">
+            <!-- Logo / Icon Area -->
+            <Border Width="100" Height="100" CornerRadius="20"
+                    Background="{DynamicResource PrimaryBrush}"
+                    HorizontalAlignment="Center" Margin="0,0,0,24">
+                <TextBlock Text="Q" FontSize="52" FontWeight="Bold"
+                           Foreground="White"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <!-- App Name -->
+            <TextBlock Text="Quanda PDF"
+                       FontSize="32" FontWeight="SemiBold"
+                       Foreground="{DynamicResource PrimaryTextBrush}"
+                       HorizontalAlignment="Center" Margin="0,0,0,8" />
+
+            <!-- Tagline -->
+            <TextBlock Text="A powerful PDF reader for Windows"
+                       FontSize="16"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
+                       HorizontalAlignment="Center" Margin="0,0,0,40" />
+
+            <!-- Open File Button -->
+            <Button Content="Open PDF File"
+                    Command="{Binding OpenFileCommand}"
+                    Style="{DynamicResource PrimaryButtonStyle}"
+                    FontSize="16" Padding="32,14"
+                    HorizontalAlignment="Center" Margin="0,0,0,16" />
+
+            <!-- Drag and Drop Area -->
+            <Border BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="2" CornerRadius="12"
+                    Background="Transparent"
+                    Padding="40,30" Margin="0,0,0,40"
+                    AllowDrop="True"
+                    Drop="OnFileDrop"
+                    DragEnter="OnDragEnter"
+                    DragLeave="OnDragLeave"
+                    x:Name="DropZone">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                    </Style>
+                </Border.Style>
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets"
+                               FontSize="36"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               HorizontalAlignment="Center" Margin="0,0,0,12" />
+                    <TextBlock Text="Drag and drop a PDF file here"
+                               FontSize="14"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <!-- Recent features -->
+            <TextBlock Text="Features" FontSize="14" FontWeight="SemiBold"
+                       Foreground="{DynamicResource PrimaryTextBrush}"
+                       HorizontalAlignment="Center" Margin="0,0,0,12" />
+
+            <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,20">
+                <Border Background="{DynamicResource SidebarBackgroundBrush}"
+                        CornerRadius="8" Padding="12,8" Margin="4">
+                    <TextBlock Text="&#xE8A1; View PDFs" FontSize="12"
+                               Foreground="{DynamicResource SecondaryTextBrush}" />
+                </Border>
+                <Border Background="{DynamicResource SidebarBackgroundBrush}"
+                        CornerRadius="8" Padding="12,8" Margin="4">
+                    <TextBlock Text="&#xE71E; Annotations" FontSize="12"
+                               Foreground="{DynamicResource SecondaryTextBrush}" />
+                </Border>
+                <Border Background="{DynamicResource SidebarBackgroundBrush}"
+                        CornerRadius="8" Padding="12,8" Margin="4">
+                    <TextBlock Text="&#xE773; Bookmarks" FontSize="12"
+                               Foreground="{DynamicResource SecondaryTextBrush}" />
+                </Border>
+                <Border Background="{DynamicResource SidebarBackgroundBrush}"
+                        CornerRadius="8" Padding="12,8" Margin="4">
+                    <TextBlock Text="&#xE721; Search" FontSize="12"
+                               Foreground="{DynamicResource SecondaryTextBrush}" />
+                </Border>
+                <Border Background="{DynamicResource SidebarBackgroundBrush}"
+                        CornerRadius="8" Padding="12,8" Margin="4">
+                    <TextBlock Text="&#xED1E; Signatures" FontSize="12"
+                               Foreground="{DynamicResource SecondaryTextBrush}" />
+                </Border>
+                <Border Background="{DynamicResource SidebarBackgroundBrush}"
+                        CornerRadius="8" Padding="12,8" Margin="4">
+                    <TextBlock Text="&#xE8AB; OCR" FontSize="12"
+                               Foreground="{DynamicResource SecondaryTextBrush}" />
+                </Border>
+            </WrapPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

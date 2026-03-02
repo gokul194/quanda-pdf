@@ -1,0 +1,31 @@
+<Application x:Class="QuandaPDF.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/LightTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Value Converters -->
+            <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+
+            <!-- Inverse Boolean to Visibility Converter -->
+            <local:InverseBoolToVisibilityConverter
+                xmlns:local="clr-namespace:QuandaPDF"
+                x:Key="InverseBoolToVisibilityConverter" />
+
+            <!-- Count to Visibility (shows when count is 0) -->
+            <local:CountToVisibilityConverter
+                xmlns:local="clr-namespace:QuandaPDF"
+                x:Key="CountToVisibilityConverter" />
+
+            <!-- Global TextBlock Style -->
+            <Style TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Segoe UI" />
+            </Style>
+
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

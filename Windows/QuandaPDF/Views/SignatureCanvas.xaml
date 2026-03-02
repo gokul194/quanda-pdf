@@ -1,0 +1,127 @@
+<UserControl x:Class="QuandaPDF.Views.SignatureCanvas"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="250" d:DesignWidth="500">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header with Name Input -->
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" Text="Name:"
+                       FontSize="13"
+                       Foreground="{DynamicResource PrimaryTextBrush}"
+                       VerticalAlignment="Center" Margin="0,0,8,0" />
+
+            <TextBox Grid.Column="1"
+                     Text="{Binding SignatureVM.NewSignatureName, UpdateSourceTrigger=PropertyChanged}"
+                     Style="{DynamicResource SearchTextBoxStyle}"
+                     FontSize="13" />
+        </Grid>
+
+        <!-- InkCanvas for Drawing -->
+        <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="8" ClipToBounds="True"
+                Background="White">
+            <Grid>
+                <!-- Guide line -->
+                <Line X1="20" X2="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Border}}"
+                      Y1="0.7" Y2="0.7"
+                      Stroke="#E0E0E0" StrokeThickness="1"
+                      StrokeDashArray="4 4"
+                      VerticalAlignment="Center"
+                      Margin="0,40,20,0"
+                      IsHitTestVisible="False" />
+
+                <TextBlock Text="Sign here"
+                           FontSize="14" FontStyle="Italic"
+                           Foreground="#D0D0D0"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           IsHitTestVisible="False"
+                           x:Name="PlaceholderText" />
+
+                <InkCanvas x:Name="SignatureInkCanvas"
+                           Background="Transparent"
+                           EditingMode="Ink"
+                           StrokeCollected="OnStrokeCollected">
+                    <InkCanvas.DefaultDrawingAttributes>
+                        <DrawingAttributes Color="Black"
+                                          Width="2" Height="2"
+                                          FitToCurve="True"
+                                          StylusTip="Ellipse" />
+                    </InkCanvas.DefaultDrawingAttributes>
+                </InkCanvas>
+            </Grid>
+        </Border>
+
+        <!-- Controls -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,8,0,0">
+            <!-- Stroke Color -->
+            <TextBlock Text="Color:" FontSize="12"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
+                       VerticalAlignment="Center" Margin="0,0,8,0" />
+
+            <Button ToolTip="Black" Margin="2" Cursor="Hand" Click="SetBlackInk">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Width="20" Height="20" CornerRadius="10"
+                                Background="Black"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="2" />
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <Button ToolTip="Blue" Margin="2" Cursor="Hand" Click="SetBlueInk">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Width="20" Height="20" CornerRadius="10"
+                                Background="#1E3A8A"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="2" />
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <Button ToolTip="Red" Margin="2,0,12,0" Cursor="Hand" Click="SetRedInk">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Width="20" Height="20" CornerRadius="10"
+                                Background="#DC2626"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="2" />
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <!-- Stroke Width -->
+            <TextBlock Text="Width:" FontSize="12"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
+                       VerticalAlignment="Center" Margin="0,0,8,0" />
+
+            <Slider x:Name="StrokeWidthSlider"
+                    Value="2" Minimum="1" Maximum="6" Width="80"
+                    VerticalAlignment="Center"
+                    ValueChanged="OnStrokeWidthChanged"
+                    Margin="0,0,12,0" />
+
+            <!-- Clear Button -->
+            <Button Content="Clear" Click="OnClearCanvas"
+                    Style="{DynamicResource ToolbarButtonStyle}"
+                    Padding="12,6" FontSize="12" />
+        </StackPanel>
+    </Grid>
+</UserControl>

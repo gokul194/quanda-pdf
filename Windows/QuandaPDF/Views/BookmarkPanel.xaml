@@ -1,0 +1,133 @@
+<UserControl x:Class="QuandaPDF.Views.BookmarkPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="200">
+    <Grid Background="{DynamicResource SidebarBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="12,10"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,0,0,1">
+            <Grid>
+                <TextBlock Text="Bookmarks"
+                           FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="&#xE710;" FontFamily="Segoe MDL2 Assets"
+                            Command="{Binding BookmarkVM.ToggleBookmarkCommand}"
+                            Style="{DynamicResource ToolbarButtonStyle}"
+                            ToolTip="Toggle Bookmark on Current Page" FontSize="12" />
+                    <Button Content="&#xE74D;" FontFamily="Segoe MDL2 Assets"
+                            Command="{Binding BookmarkVM.ClearBookmarksCommand}"
+                            Style="{DynamicResource ToolbarButtonStyle}"
+                            ToolTip="Clear All Bookmarks" FontSize="12" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Add Bookmark Input -->
+        <Grid Grid.Row="1" Margin="12,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox Grid.Column="0"
+                     Text="{Binding BookmarkVM.NewBookmarkName, UpdateSourceTrigger=PropertyChanged}"
+                     Style="{DynamicResource SearchTextBoxStyle}"
+                     FontSize="12"
+                     KeyDown="OnBookmarkNameKeyDown" />
+
+            <Button Grid.Column="1" Content="Add"
+                    Command="{Binding BookmarkVM.AddBookmarkCommand}"
+                    Style="{DynamicResource PrimaryButtonStyle}"
+                    Margin="8,0,0,0"
+                    Padding="12,6" FontSize="12" />
+        </Grid>
+
+        <!-- Bookmark List -->
+        <ListBox Grid.Row="2"
+                 ItemsSource="{Binding BookmarkVM.Bookmarks}"
+                 SelectedItem="{Binding BookmarkVM.SelectedBookmark}"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Padding="10,8" Margin="4,2"
+                            CornerRadius="6"
+                            Background="{DynamicResource PanelBackgroundBrush}"
+                            Cursor="Hand">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Color indicator -->
+                            <Border Grid.Column="0" Width="4" CornerRadius="2"
+                                    Margin="0,0,10,0">
+                                <Border.Background>
+                                    <SolidColorBrush Color="{Binding Color}" />
+                                </Border.Background>
+                            </Border>
+
+                            <!-- Bookmark details -->
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding Name}"
+                                           FontSize="13" FontWeight="Medium"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock FontSize="11"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                           Margin="0,2,0,0">
+                                    <Run Text="Page " />
+                                    <Run Text="{Binding PageNumber, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+
+                            <!-- Delete button -->
+                            <Button Grid.Column="2"
+                                    Content="&#xE74D;" FontFamily="Segoe MDL2 Assets"
+                                    Command="{Binding DataContext.BookmarkVM.RemoveBookmarkCommand,
+                                             RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding Id}"
+                                    Style="{DynamicResource ToolbarButtonStyle}"
+                                    FontSize="11" ToolTip="Remove Bookmark"
+                                    VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Empty State -->
+        <StackPanel Grid.Row="2"
+                    VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Visibility="{Binding BookmarkVM.Bookmarks.Count,
+                                Converter={StaticResource CountToVisibilityConverter}}">
+            <TextBlock Text="&#xE8A4;" FontFamily="Segoe MDL2 Assets"
+                       FontSize="32"
+                       Foreground="{DynamicResource DisabledTextBrush}"
+                       HorizontalAlignment="Center" Margin="0,0,0,8" />
+            <TextBlock Text="No bookmarks yet"
+                       FontSize="13"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="Click + to bookmark current page"
+                       FontSize="11"
+                       Foreground="{DynamicResource DisabledTextBrush}"
+                       HorizontalAlignment="Center" Margin="0,4,0,0" />
+        </StackPanel>
+    </Grid>
+</UserControl>
